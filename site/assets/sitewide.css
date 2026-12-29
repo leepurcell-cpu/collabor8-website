@@ -228,7 +228,7 @@ ol.steps{gap:var(--s2)}
 .textcta:focus-visible{outline:2px solid var(--accent); outline-offset:3px}
 /* Reduced motion: keep the quiet arrow still too (the quiet hover rule above would otherwise win) */
 @media (prefers-reduced-motion:reduce){ .glass-btn--quiet:hover .gb-ic,.glass-btn--quiet:focus-visible .gb-ic{transform:none} }
-/* <=640: Lee's photo caption spans the full column so "Founder | Managing Director" stays on one line.
+/* <=640: Lee's photo caption spans the full column so "Managing Director" stays on one line.
    The caption sits inside figure.photo, so the figure goes full column and the photo keeps its size and ratio via the img cap. */
 @media (max-width:640px){
   .person .photo, .person.sm .photo{max-width:none; width:100%}
@@ -263,3 +263,28 @@ main:not(.inner) > .based::before{width:64px; margin:0 0 var(--s3)}
 .more a{font-weight:700}                                         /* matches the other arrow links (.textlinks a, .paper .read) */
 .book-row{margin-bottom:var(--s6)}                              /* Contact buttons to email box: was clamp(40px,5vw,56px) */
 @media (max-width:640px){ .book-row{margin-bottom:var(--s5)} }
+/* VER 31 repositioning: three services, track record, dated papers, Home Book button, one-line phone nav. */
+/* Home 'Where we help' and What we do selector: three boxes stay three columns, then one column on phones (no 2 + 1 orphan) */
+.outcomes, .picks{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:640px){ .outcomes, .picks{grid-template-columns:minmax(0,1fr)} }
+/* Home track record: four tiles as a 2 x 2 grid, one column on phones */
+.tiles--pairs{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:560px){ .tiles--pairs{grid-template-columns:minmax(0,1fr)} }
+/* Insights: publication date under the tag; listing titles link to the paper page */
+.paper .date{margin:0; font-size:var(--fs-small); line-height:var(--lh-small); color:var(--muted)}
+.paper h3 a{color:inherit; text-decoration:none}
+.paper h3 a:hover{color:var(--accent-txt)}
+.paper h3 a:focus-visible{outline:2px solid var(--accent); outline-offset:3px}
+/* Contact: plain email line and LinkedIn link sit just under the buttons */
+.book-row:has(+ .book-note){margin-bottom:var(--s2)}
+.book-note{margin:0 0 var(--s1)}
+.textlinks.book-note{margin:0}
+/* Home hero: Book button under the lead copy, before the 'Based in' line */
+main:not(.inner) > .book-row{margin-bottom:var(--s5)}
+/* Phones: all five nav links on one line at 390px and 360px, no wrap, no sideways scroll */
+@media (max-width:480px){
+  header.top nav{flex:1 1 100%; min-width:0}
+  nav ul{flex-wrap:nowrap; justify-content:space-between; gap:0 8px}
+  nav a{font-size:14px; letter-spacing:0; white-space:nowrap}
+}
+@media (max-width:370px){ nav a{font-size:13px} }

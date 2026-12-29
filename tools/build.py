@@ -16,8 +16,8 @@ PAGE_NET = (ELEV / "inner-converge.svg").read_text().strip()
 RULE_DUO = '<div class="rule duo" aria-hidden="true"></div>'
 HV_MINI = (ELEV / "inner-converge-mobile.svg").read_text().strip()
 BASE = "https://collabor8.solutions"
-VER = "30"
-# Google Calendar booking page for the Contact page glass button. Empty = preview placeholder
+VER = "31"
+# Google Calendar booking page for the Book glass button (Home hero and Contact). Empty = preview placeholder
 # "#booking-link" (the build warns; do not publish until Lee's real link is set).
 BOOKING_URL = "https://calendar.app.google/U6bnp1fEdZmBcpwR7"  # Lee's 30 min 'Intro Call Collabor8' appointment schedule
 # C8_PREVIEW=1 python3 tools/build.py shows the Book button with the placeholder link, for local review only.
@@ -29,16 +29,16 @@ LEGAL = ("Collabor8™ is a trading name of Lee Purcell for Project Management S
 
 # slug, source fragment, <title>, meta description, main class, page script
 PAGES = [
-    ("", "home", "Collabor8™ | Complex problems, solved.",
-     "Management consulting from people who have run it, built it and fixed it. Any industry, any size.", "", None),
-    ("what-we-do/", "what-we-do", "What we do | Collabor8™",
-     "Six outcomes we help organisations reach: new markets, partnerships and deals, scale and organisation, leadership, technology and AI, and growth.", "inner", "what-we-do.js"),
-    ("insights/", "insights", "Insights | Collabor8™",
-     "Papers from Collabor8™: our view on the shifts reshaping markets, partnerships and technology.", "inner", None),
-    ("about/", "about", "About | Collabor8™",
-     "A senior team built around your problem: former corporate consultants, sector specialists and senior entrepreneurs. Paid by fees or a shared outcome.", "inner", None),
-    ("contact/", "contact", "Contact | Collabor8™",
-     "Contact Collabor8™. Tell us the problem, or the result you are after. A short email is enough.", "inner", None),
+    ("", "home", "Collabor8™ | AI agents for multinationals",
+     "Collabor8™ designs and deploys AI agents inside complex global multinationals, in any industry, with the rules and controls to run them. Dubai, UAE.", "", None),
+    ("what-we-do/", "what-we-do", "What we do | AI agents for multinationals | Collabor8™",
+     "Three services for multinationals: deploy AI agents, govern them in regulated settings, and expand into the GCC and the UAE.", "inner", "what-we-do.js"),
+    ("insights/", "insights", "Insights | AI agents and multinationals | Collabor8™",
+     "Papers from Collabor8™ on putting AI agents to work in multinationals, and on the shifts reshaping markets, partnerships and technology.", "inner", None),
+    ("about/", "about", "About | AI agents for multinationals | Collabor8™",
+     "Led by Lee Purcell, a consulting leader who has advised Fortune 500 and FTSE 250 multinationals. AI agents designed with you and engineered with a technology partner.", "inner", None),
+    ("contact/", "contact", "Contact | AI agents for multinationals | Collabor8™",
+     "Book a free 30 minute introductory call with Collabor8™ about AI agents in your multinational, or send a short email.", "inner", None),
 ]
 
 
@@ -49,16 +49,19 @@ def page(slug, frag, title, desc, main_class, script, noindex=False, image="site
     )
     if body is None:
         body = (SRC / f"{frag}.html").read_text() if frag else ""
-        if "{{BOOKING_URL}}" in body:
-            if BOOKING_URL:
-                body = body.replace("{{BOOKING_URL}}", BOOKING_URL).replace("{{BOOKING_TARGET}}", ' target="_blank" rel="noopener noreferrer"')
-            elif PREVIEW:
-                print("PREVIEW build: Contact Book button uses placeholder #booking-link. Do not publish this build.")
-                body = body.replace("{{BOOKING_URL}}", "#booking-link").replace("{{BOOKING_TARGET}}", "")
-            else:
-                # No real link yet: leave the Book button out (Email us stays) so a dead link can never go live.
-                import re as _r
-                body = _r.sub(r'\s*<a class="glass-btn" href="\{\{BOOKING_URL\}\}".*?</a>', "", body, count=1, flags=_r.S)
+    # Book button (Home hero, Contact): runs on every page that carries the placeholder.
+    if "{{BOOKING_URL}}" in body:
+        if BOOKING_URL:
+            body = body.replace("{{BOOKING_URL}}", BOOKING_URL).replace("{{BOOKING_TARGET}}", ' target="_blank" rel="noopener noreferrer"')
+        elif PREVIEW:
+            print(f"PREVIEW build: /{slug} Book button uses placeholder #booking-link. Do not publish this build.")
+            body = body.replace("{{BOOKING_URL}}", "#booking-link").replace("{{BOOKING_TARGET}}", "")
+        else:
+            # No real link yet: leave every Book button out (Email us stays) so a dead link can never go live,
+            # and drop a .book-row left empty by that (Home hero).
+            import re as _r
+            body = _r.sub(r'\s*<a class="glass-btn" href="\{\{BOOKING_URL\}\}".*?</a>', "", body, flags=_r.S)
+            body = _r.sub(r'\s*<div class="book-row">\s*</div>', "", body)
     if main_class == "inner":
         body = PAGE_NET + "\n" + body.replace(RULE_DUO, RULE_DUO + HV_MINI, 1)
     cls = f' class="{main_class}"' if main_class else ""
@@ -126,13 +129,15 @@ for slug, frag, title, desc, cls, script in PAGES:
     page(slug, frag, title, desc, cls, script)
 
 # One share page per paper (/insights/<file-name>/), so a link shared on LinkedIn or WhatsApp
-# shows the paper's cover. Paper details are read from the Insights page itself.
+# shows the paper's cover. Paper details are read from the Insights page itself: each listing item links to
+# /insights/<slug>/ and the PDF is /insights/papers/<slug>.pdf. The date line is copied onto the paper page.
 import html as _html, re as _re
 PAPER_SLUGS = []
 for art in _re.findall(r'<article class="paper">(.*?)</article>', (SRC / "insights.html").read_text(), _re.S):
-    pdf = _re.search(r'href="/insights/papers/([^"]+)\.pdf"', art).group(1)
+    pdf = _re.search(r'<a class="cover" href="/insights/([^/"]+)/"', art).group(1)
     tag = _re.search(r'<p class="tag">(.*?)</p>', art, _re.S).group(1).strip()
-    h3 = _re.search(r'<h3>(.*?)</h3>', art, _re.S).group(1).strip()
+    date = _re.search(r'<p class="date">.*?</p>', art, _re.S).group(0)
+    h3 = _re.sub(r"<[^>]+>", "", _re.search(r'<h3>(.*?)</h3>', art, _re.S).group(1)).strip()  # listing h3 wraps a link
     hook = _re.search(r'<p class="hook">(.*?)</p>', art, _re.S).group(1).strip()
     discuss = _re.search(r'<p class="discuss">.*?</p>', art, _re.S).group(0)
     slug = f"insights/{pdf}/"
@@ -144,6 +149,7 @@ for art in _re.findall(r'<article class="paper">(.*?)</article>', (SRC / "insigh
         <div class="pbody">
           <p class="tag">{tag}</p>
           <h1 class="ptitle">{h3}</h1>
+          {date}
           <p class="hook">{hook}</p>
           <a class="cta" href="/insights/papers/{pdf}.pdf">Read the paper</a>
           {discuss}
@@ -152,7 +158,7 @@ for art in _re.findall(r'<article class="paper">(.*?)</article>', (SRC / "insigh
     </div>
     <p class="more"><a href="/insights/">More papers from Collabor8™ →</a></p>'''
     plain = _html.unescape(_re.sub("<[^>]+>", "", h3))
-    page(slug, None, plain if plain.endswith("Collabor8™") else f"{plain} | Collabor8™", _html.unescape(_re.sub("<[^>]+>", "", hook)).replace('"', "&quot;"),
+    page(slug, None, f"{plain} | Collabor8™", _html.unescape(_re.sub("<[^>]+>", "", hook)).replace('"', "&quot;"),
          "inner", None, image=f"{pdf}.jpg", body=body)
 
 # 404 page (Netlify serves site/404.html for unknown addresses)
